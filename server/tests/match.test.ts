@@ -3,6 +3,7 @@ import request from 'supertest';
 import { authenticator } from 'otplib';
 import { createHash, randomBytes } from 'node:crypto';
 import _sodium from 'libsodium-wrappers-sumo';
+import { altcha } from './altcha.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/db.js';
 
@@ -17,7 +18,7 @@ const as = (s: Sess) => ({
 });
 
 async function reporter(): Promise<Sess> {
-  const r = await request(app).post('/api/reporter/signup').send({
+  const r = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
     username: `na-${randomBytes(4).toString('hex')}`, pwSalt: b(16), authKey: b(), masterKeyEnc: b(72),
     recSalt: b(16), recAuthKey: b(), masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
   });

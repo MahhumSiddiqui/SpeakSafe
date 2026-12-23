@@ -46,13 +46,13 @@ export default function Users() {
   return (
     <StaffLayout>
       <div className="flex flex-col gap-6">
-        <div><h1 className="text-[1.75rem] font-extrabold">Accounts</h1><p className="text-muted">Committee members and administrators.</p></div>
+        <div><h1 className="page-title">Accounts</h1><p className="text-muted">Committee members and administrators.</p></div>
         <AdminNote />
         <FormError message={error} />
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="card overflow-x-auto !p-0">
             {!users ? <p className="p-6"><Busy label="Loading…" /></p> : (
-              <table className="w-full min-w-[820px] border-collapse text-[.95rem]">
+              <table className="w-full min-w-[900px] border-collapse text-[.95rem]">
                 <thead><tr className="border-b border-line text-xs tracking-wide text-muted uppercase">{['Person', 'Role', 'Two-step', 'Open cases', 'Last sign-in', 'Actions'].map((h) => <th key={h} className="px-4 py-3 text-start font-semibold">{h}</th>)}</tr></thead>
                 <tbody>
                   {users.map((u) => (
@@ -65,12 +65,12 @@ export default function Users() {
                       <td className="px-4 py-3 text-muted">{date(u.lastLoginAt)}</td>
                       <td className="px-4 py-3">
                         <span className="flex flex-wrap gap-1.5">
-                          {u.mfa === 'on' && <button type="button" className="btn btn-quiet btn-sm !min-h-9" disabled={!!busy} onClick={() => run(`mfa${u.id}`, () => api(`/admin/users/${u.id}/reset-mfa`, { method: 'POST' }).then(() => {}))}>Reset two-step</button>}
-                          {!u.hasKeys && <button type="button" className="btn btn-quiet btn-sm !min-h-9" disabled={!!busy} onClick={() => run(`pw${u.id}`, async () => {
+                          {u.mfa === 'on' && <button type="button" className="btn btn-quiet btn-sm !min-h-9 whitespace-nowrap" disabled={!!busy} onClick={() => run(`mfa${u.id}`, () => api(`/admin/users/${u.id}/reset-mfa`, { method: 'POST' }).then(() => {}))}>Reset two-step</button>}
+                          {!u.hasKeys && <button type="button" className="btn btn-quiet btn-sm !min-h-9 whitespace-nowrap" disabled={!!busy} onClick={() => run(`pw${u.id}`, async () => {
                             const r = await api<{ temporaryPassword: string }>(`/admin/users/${u.id}/reset-password`, { method: 'POST' });
                             setSecret({ who: `${u.displayName} (${u.email})`, password: r.temporaryPassword }); dlg.current?.showModal();
                           })}>New one-time password</button>}
-                          <button type="button" className="btn btn-quiet btn-sm !min-h-9" disabled={!!busy} onClick={() => run(`act${u.id}`, () => api(`/admin/users/${u.id}/active`, { body: { active: !u.active } }).then(() => {}))}>{u.active ? 'Deactivate' : 'Reactivate'}</button>
+                          <button type="button" className="btn btn-quiet btn-sm !min-h-9 whitespace-nowrap" disabled={!!busy} onClick={() => run(`act${u.id}`, () => api(`/admin/users/${u.id}/active`, { body: { active: !u.active } }).then(() => {}))}>{u.active ? 'Deactivate' : 'Reactivate'}</button>
                         </span>
                       </td>
                     </tr>

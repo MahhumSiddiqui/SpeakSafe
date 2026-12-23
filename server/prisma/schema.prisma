@@ -65,6 +65,7 @@ model User {
   messages         Message[]
   closureRequests  ClosureApproval[] @relation("Requester")
   closureApprovals ClosureApproval[] @relation("Approver")
+  announcements    Announcement[]
 }
 
 model MfaFactor {
@@ -116,6 +117,14 @@ model ReporterAccount {
   // Encrypted (master key) list of this person's cases. The database itself has NO link between
   // an account and its cases, so even someone reading the database cannot tell who filed what.
   vaultEnc          String?
+  // Safe ("duress") password: logging in with it opens an empty decoy space instead of this one.
+  // The decoy is a separate account that points back here; it is never reachable by username.
+  duressAuthHash    String?
+  decoyOfId         String?           @unique
+  decoyOf           ReporterAccount?  @relation("Decoy", fields: [decoyOfId], references: [id], onDelete: Cascade)
+  decoy             ReporterAccount?  @relation("Decoy")
+  // Security checkup: when this person last proved they still have their recovery words.
+  recoveryCheckedAt DateTime?
   sessions          ReporterSession[]
   draft             ReporterDraft?
   draftFiles        DraftFile[]
@@ -212,6 +221,7 @@ model Case {
   attachments     Attachment[]
   closures        ClosureApproval[]
   matchTag        MatchTag?
+  feedbackGiven   FeedbackGiven?
 
   @@index([assignedHandlerId])
   @@index([status])
@@ -349,4 +359,31 @@ model AuditLog {
   hash       String
 
   @@index([targetType, targetId])
+}
+
+// ---------- Feedback after a case is closed (HCI evaluation data) ----------
+// The rating is stored WITHOUT the case ID and with the month only, so nobody can trace a rating
+// back to a report. A separate marker only remembers that a case has already given feedback.
+model Feedback {
+  id      String  @id @default(uuid())
+  rating  Int // 1 (very poor) to 5 (very good)
+  comment String? // optional, at most 500 characters
+  period  String // "2026-12"
+}
+
+model FeedbackGiven {
+  caseId String @id
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Announcements from the admin, shown to reporters on My space ----------
+model Announcement {
+  id          String   @id @default(uuid())
+  title       String
+  body        String
+  important   Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
 }

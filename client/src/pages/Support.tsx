@@ -5,6 +5,7 @@ import { Layout } from '../components/Layout';
 import { Icon } from '../components/Icon';
 import { ReadAloud } from '../components/ReadAloud';
 import { useReporter } from '../auth/ReporterAuth';
+import { Reveal } from '../components/Motion';
 
 // Support directory, filtered by type of concern. Every number below was checked on November 14, 2026
 // against the provider's own page (or a primary source):
@@ -44,26 +45,30 @@ export default function Support() {
   const shown = SERVICES.filter((s) => filter === 'all' || s.tags.includes(filter));
   return (
     <Layout>
-      <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 data-read className="text-[1.6rem] leading-tight font-extrabold lg:text-[2rem]">{t('support.title')}</h1>
-          <p data-read className="text-muted">{t('support.sub')}</p>
+          <h1 data-read className="page-title">{t('support.title')}</h1>
+          <p data-read className="max-w-3xl text-muted">{t('support.sub')}</p>
           <ReadAloud />
         </div>
 
-        <fieldset>
-          <legend className="mb-2 font-bold">{t('support.filter')}</legend>
-          <div className="flex flex-wrap gap-2">
+        <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+        <fieldset className="lg:card lg:!p-3">
+          <legend className="eyebrow mb-2 lg:px-2 lg:pt-1">{t('support.filter')}</legend>
+          <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {FILTERS.map((f) => (
-              <button key={f} type="button" className="pill" aria-pressed={filter === f} onClick={() => setFilter(f)}>{t(`support.f.${f}`)}</button>
+              <button key={f} type="button" className="pill lg:!min-h-10 lg:justify-start lg:!border-0 lg:!px-3 lg:aria-[pressed=false]:!bg-transparent" aria-pressed={filter === f} onClick={() => setFilter(f)}>{t(`support.f.${f}`)}</button>
             ))}
           </div>
         </fieldset>
-        <p role="status" className="text-sm text-muted">{t('support.count', { count: shown.length })}</p>
+        <p role="status" className="text-sm text-muted lg:px-2">{t('support.count', { count: shown.length })}</p>
+        </div>
 
-        <ul className="flex flex-col gap-3">
-          {shown.map((s) => (
-            <li key={s.key} className={`card flex flex-col gap-2 ${s.urgent ? 'border-2 !border-accent !bg-accent-soft' : ''}`}>
+        <div className="flex min-w-0 flex-col gap-4">
+        <ul className="grid gap-4 xl:grid-cols-2">
+          {shown.map((s, i) => (
+            <Reveal as="li" key={s.key} delay={(i % 2) * 90} className={`card lift flex h-full flex-col gap-3 ${s.urgent ? '!border-accent/50 !bg-accent-soft xl:col-span-2' : ''}`}>
               <div className="flex items-start gap-3">
                 <span className={`icon-tile sm ${s.urgent ? 'accent !bg-surface' : ''}`}><Icon name={s.urgent ? 'phone' : s.key === 'campus' ? 'grad' : s.key === 'drf' ? 'globe' : 'lifebuoy'} size={18} /></span>
                 <span className="flex flex-1 flex-col">
@@ -75,7 +80,7 @@ export default function Support() {
               {t(`support.s.${s.key}.when`, { defaultValue: '' }) && (
                 <span className="flex items-center gap-1.5 text-sm text-muted"><Icon name="clock" size={14} />{t(`support.s.${s.key}.when`)}</span>
               )}
-              <div className="flex flex-wrap gap-2">
+              <div className="mt-auto flex flex-wrap gap-2 pt-1">
                 {s.phones?.map((p) => (
                   <a key={p} href={`tel:${p.replace(/[^\d]/g, '')}`} className="btn btn-primary btn-sm no-underline"><Icon name="phone" size={16} /><span dir="ltr">{p}</span></a>
                 ))}
@@ -85,7 +90,7 @@ export default function Support() {
                   <Link to={status === 'in' ? '/report' : '/signup'} className="btn btn-primary btn-sm no-underline"><Icon name="send" size={16} />{t('support.reportHere')}</Link>
                 )}
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
 
@@ -94,6 +99,8 @@ export default function Support() {
           <span data-read>{t('support.privacy')}</span>
         </div>
         <p className="text-sm text-muted">{t('support.checked', { date: 'November 14, 2026' })}</p>
+        </div>
+        </div>
       </div>
     </Layout>
   );

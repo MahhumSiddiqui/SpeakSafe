@@ -32,7 +32,7 @@ export function MessageThread({ items, loadVoice, locale = 'en-US', empty, playL
         <li key={m.id} className={`flex max-w-[85%] flex-col ${m.mine ? 'self-end items-end' : 'self-start items-start'}`}>
           <span className="mb-1 text-xs text-muted">{m.who} · {fmt(m.at, locale)}</span>
           <div className={`rounded-2xl px-4 py-2.5 ${m.mine ? 'rounded-ee-md bg-primary text-on-primary' : 'rounded-es-md bg-surface-2 text-text'}`}>
-            {m.payload.text && <p className="whitespace-pre-wrap">{m.payload.text}</p>}
+            {m.payload.text && <p data-read className="whitespace-pre-wrap">{m.payload.text}</p>}
             {m.payload.voice && <VoiceBubble id={m.payload.voice.id} seconds={m.payload.voice.seconds} load={loadVoice} mine={m.mine} labels={{ play: playLabel }} />}
             {!m.payload.text && !m.payload.voice && <p className="italic opacity-75">(This message could not be opened.)</p>}
           </div>

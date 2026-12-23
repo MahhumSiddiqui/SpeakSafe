@@ -21,7 +21,7 @@ export default function Categories() {
   return (
     <StaffLayout>
       <div className="flex max-w-4xl flex-col gap-6">
-        <div><h1 className="text-[1.75rem] font-extrabold">Categories</h1><p className="text-muted">The types of concern reporters can choose. Hidden types stay on old reports.</p></div>
+        <div><h1 className="page-title">Categories</h1><p className="text-muted">The types of concern reporters can choose. Hidden types stay on old reports.</p></div>
         <AdminNote />
         <FormError message={error} />
         <ul className="card flex flex-col !p-0">

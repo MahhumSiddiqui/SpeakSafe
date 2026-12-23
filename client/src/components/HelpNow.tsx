@@ -12,7 +12,7 @@ const NUMBERS = [
 export function HelpNow() {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby="help-h" className="flex flex-col gap-2.5 rounded-[18px] border-2 border-accent bg-accent-soft p-4">
+    <section aria-labelledby="help-h" className="flex flex-col gap-2.5 rounded-xl border border-accent/40 bg-accent-soft p-4">
       <div className="flex items-center gap-3">
         <span className="icon-tile sm accent !bg-surface"><Icon name="phone" size={18} /></span>
         <h2 id="help-h" data-read className="font-bold text-accent">{t('help.title')}</h2>
@@ -21,7 +21,7 @@ export function HelpNow() {
       {NUMBERS.map((n) => (
         <a key={n.key} href={`tel:${n.tel}`} className="flex min-h-12 items-center justify-between rounded-xl bg-surface px-4 text-text no-underline">
           <span>{t(`help.${n.key}`)}</span>
-          <span className="font-extrabold" dir="ltr">{n.tel}</span>
+          <span className="font-bold" dir="ltr">{n.tel}</span>
         </a>
       ))}
     </section>

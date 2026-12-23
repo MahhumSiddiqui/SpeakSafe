@@ -25,7 +25,7 @@ export default function Sent() {
           <circle cx="106" cy="16" r="3" fill="var(--primary)" />
           <circle cx="104" cy="92" r="5" fill="var(--ill-2)" />
         </svg>
-        <h1 data-read className="text-[1.75rem] font-extrabold lg:text-[2.2rem]">{res.held ? t('notAlone.sentHeldTitle') : t('sent.title')}</h1>
+        <h1 data-read className="text-[1.75rem] font-bold lg:text-[2.2rem]">{res.held ? t('notAlone.sentHeldTitle') : t('sent.title')}</h1>
         <p data-read className="text-muted">{res.held ? t('notAlone.sentHeldBody') : t('sent.body')}</p>
         <ReadAloud />
         {res.notAlone && <NotAloneBanner />}
@@ -47,9 +47,9 @@ export default function Sent() {
           <span className="text-xs text-muted">{t('sent.fingerprintHint')}</span>
         </div>
         {!res.held && <div className="card-soft flex w-full flex-col gap-3 text-start">
-          <h2 className="font-bold">{t('sent.next')}</h2>
-          <p className="flex items-start gap-3"><span className="icon-tile sm !bg-surface"><Icon name="users" size={18} /></span>{t('sent.next1')}</p>
-          <p className="flex items-start gap-3"><span className="icon-tile sm !bg-surface"><Icon name="folder" size={18} /></span>{t('sent.next2')}</p>
+          <h2 data-read className="font-bold">{t('sent.next')}</h2>
+          <p className="flex items-start gap-3"><span className="icon-tile sm !bg-surface"><Icon name="users" size={18} /></span><span data-read>{t('sent.next1')}</span></p>
+          <p className="flex items-start gap-3"><span className="icon-tile sm !bg-surface"><Icon name="folder" size={18} /></span><span data-read>{t('sent.next2')}</span></p>
         </div>}
         <div className="grid w-full gap-3 sm:grid-cols-2">
           <Link to={`/cases/${res.caseId}`} className="btn btn-primary">{t('sent.view')}</Link>

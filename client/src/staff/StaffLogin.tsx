@@ -98,21 +98,21 @@ export default function StaffLogin() {
   return (
     <StaffLayout>
       <div className="grid min-h-[70vh] items-center gap-10 lg:grid-cols-2">
-        <aside className="relative hidden overflow-hidden rounded-[28px] bg-primary p-10 text-on-primary lg:flex lg:min-h-[32rem] lg:flex-col lg:justify-between">
+        <aside className="relative hidden overflow-hidden rounded-2xl bg-navy p-10 text-on-navy lg:flex lg:min-h-[32rem] lg:flex-col lg:justify-between">
           <svg aria-hidden="true" className="pointer-events-none absolute -end-20 -bottom-20" width="320" height="320" viewBox="0 0 300 300">
             <circle cx="160" cy="140" r="120" fill="rgba(255,255,255,.08)" /><circle cx="160" cy="140" r="80" fill="rgba(255,255,255,.1)" />
           </svg>
-          <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><Icon name="shield" size={26} /></span>
+          <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10"><Icon name="shield" size={26} /></span>
           <div className="relative flex flex-col gap-4">
-            <h2 className="text-3xl leading-tight font-extrabold">Committee and admin access</h2>
-            <p className="max-w-md text-on-primary-muted">Reports are decrypted only on your own computer. Every case you open is recorded in the tamper-evident audit log.</p>
+            <h2 className="text-3xl leading-tight font-bold">Committee and admin access</h2>
+            <p className="max-w-md text-on-navy-muted">Reports are decrypted only on your own computer. Every case you open is recorded in the tamper-evident audit log.</p>
             <ul className="flex flex-col gap-3">
               <li className="flex items-center gap-3"><Icon name="key" size={20} />Password plus authenticator code, every time</li>
               <li className="flex items-center gap-3"><Icon name="lock" size={20} />Your private key never leaves this browser unencrypted</li>
               <li className="flex items-center gap-3"><Icon name="clock" size={20} />Signed out after 15 minutes without activity</li>
             </ul>
           </div>
-          <Link to="/" className="relative text-sm text-on-primary underline">Not a committee member? Go to the public site</Link>
+          <Link to="/" className="relative text-sm text-on-navy underline">Not a committee member? Go to the public site</Link>
         </aside>
 
         <div className="mx-auto w-full max-w-md">
@@ -127,7 +127,7 @@ export default function StaffLogin() {
 
           {step === 'password' && (
             <form onSubmit={submitPassword} noValidate className="card flex flex-col gap-5 !p-7">
-              <h1 className="text-2xl font-extrabold">Sign in</h1>
+              <h1 className="text-2xl font-bold">Sign in</h1>
               <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
               <PasswordField label="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
               <FormError message={error} />
@@ -138,7 +138,7 @@ export default function StaffLogin() {
 
           {step === 'code' && (
             <form onSubmit={submitCode} noValidate className="card flex flex-col gap-5 !p-7">
-              <h1 className="text-2xl font-extrabold">{useRecovery ? 'Use a recovery code' : 'Enter your 6-digit code'}</h1>
+              <h1 className="text-2xl font-bold">{useRecovery ? 'Use a recovery code' : 'Enter your 6-digit code'}</h1>
               <p className="text-muted">{useRecovery ? 'Each recovery code works only once.' : 'Open Google Authenticator, Microsoft Authenticator or Authy and type the code shown for SpeakSafe.'}</p>
               {codeInput}
               <FormError message={error} />
@@ -151,7 +151,7 @@ export default function StaffLogin() {
 
           {step === 'setup' && (
             <form onSubmit={confirmSetup} noValidate className="card flex flex-col gap-5 !p-7">
-              <h1 className="text-2xl font-extrabold">Set up two-step sign-in</h1>
+              <h1 className="text-2xl font-bold">Set up two-step sign-in</h1>
               <p className="text-muted">This is needed once. After this, you'll sign in with your password and a code from your phone.</p>
               <ol className="flex flex-col gap-4">
                 <li className="flex flex-col gap-3">
@@ -175,7 +175,7 @@ export default function StaffLogin() {
 
           {step === 'recovery' && (
             <div className="card flex flex-col gap-5 !p-7">
-              <h1 className="text-2xl font-extrabold">Save your recovery codes</h1>
+              <h1 className="text-2xl font-bold">Save your recovery codes</h1>
               <p className="text-muted">If you lose your phone, each of these codes lets you sign in once. They are shown only now.</p>
               <ul className="grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-4 font-mono text-[.95rem]">
                 {codes.map((c) => <li key={c}>{c}</li>)}

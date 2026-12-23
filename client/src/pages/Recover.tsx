@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ReadAloud } from '../components/ReadAloud';
 import { Layout } from '../components/Layout';
 import { AuthShell } from '../components/AuthShell';
 import { Icon } from '../components/Icon';
@@ -59,8 +60,9 @@ export default function Recover() {
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <Link to="/login" className="inline-flex min-h-11 items-center gap-1 self-start text-sm no-underline"><Icon name="back" size={18} />{t('common.back')}</Link>
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-[1.65rem] leading-tight font-extrabold">{t('recover.title')}</h1>
-          <p className="text-muted">{t('recover.intro')}</p>
+          <h1 data-read className="page-title">{t('recover.title')}</h1>
+          <p data-read className="text-muted">{t('recover.intro')}</p>
+          <ReadAloud />
         </div>
         <TextField label={t('auth.username')} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="off" spellCheck={false} error={errors.username} />
         <fieldset className="flex flex-col gap-2">

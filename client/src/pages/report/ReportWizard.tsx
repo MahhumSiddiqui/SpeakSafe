@@ -190,7 +190,7 @@ export default function ReportWizard() {
 
   return (
     <Layout focus>
-      <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
         {/* Desktop: the whole journey at a glance */}
         <nav aria-label={t('report.progress')} className="hidden lg:block">
           <ol className="sticky top-24 flex flex-col gap-1">
@@ -214,7 +214,7 @@ export default function ReportWizard() {
           <SaveBadge state={saveState} />
         </nav>
 
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between text-sm text-muted">
               <span>{t('report.stepOf', { n: d.step, total: STEPS, name: stepNames[d.step - 1] })}</span>
@@ -225,7 +225,7 @@ export default function ReportWizard() {
             </div>
           </div>
 
-          <h1 ref={headingRef} tabIndex={-1} data-read className="text-[1.6rem] leading-tight font-extrabold outline-none lg:text-[2rem]">{t(`report.q.${d.step}`)}</h1>
+          <h1 ref={headingRef} tabIndex={-1} data-read className="page-title outline-none">{t(`report.q.${d.step}`)}</h1>
           <p data-read className="-mt-2 text-muted">{t(`report.help.${d.step}`, { name: '' })}</p>
           <ReadAloud />
           {fromJournal && d.step <= 3 && (
@@ -464,12 +464,12 @@ function Row({ label, value, onEdit }: { label: string; value: string; onEdit: (
 function Option({ on, onClick, icon, title, body }: { on: boolean; onClick: () => void; icon: string; title: string; body: ReactNode }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick}
-      className={`flex items-start gap-4 rounded-[18px] border-2 bg-surface p-4 text-start ${on ? 'border-primary ring-4 ring-primary-soft' : 'border-line hover:border-input'}`}>
+      className={`flex items-start gap-4 rounded-xl border-2 bg-surface p-4 text-start ${on ? 'border-primary ring-4 ring-primary-soft' : 'border-line hover:border-input'}`}>
       <span className={`mt-0.5 h-6 w-6 shrink-0 rounded-full border-2 ${on ? 'border-[7px] border-primary' : 'border-input'}`} aria-hidden="true" />
       <span className="icon-tile sm"><Icon name={icon} size={18} /></span>
       <span className="flex flex-col gap-1">
-        <b>{title}</b>
-        <span className="text-[.95rem] text-muted">{body}</span>
+        <b data-read>{title}</b>
+        <span data-read className="text-[.95rem] text-muted">{body}</span>
       </span>
     </button>
   );

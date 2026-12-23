@@ -21,13 +21,17 @@
     "cases": "My cases",
     "journal": "Journal",
     "support": "Support",
-    "logout": "Log out"
+    "logout": "Log out",
+    "account": "My account",
+    "site": "Site",
+    "security": "Security checkup"
   },
   "common": {
     "close": "Close",
     "done": "Done",
     "back": "Back",
-    "continue": "Continue"
+    "continue": "Continue",
+    "cancel": "Cancel"
   },
   "display": {
     "title": "Display and reading",
@@ -81,7 +85,49 @@
       "s2": "Write things down",
       "s2b": "Keep a private journal and evidence. Nothing is shared.",
       "s3": "Report when ready",
-      "s3b": "Choose who can read it, and whether they know who you are."
+      "s3b": "Choose who can read it, and whether they know who you are.",
+      "eyebrow": "Three steps"
+    },
+    "eyebrow": "Confidential reporting for campuses and workplaces",
+    "lead": "Report harassment, discrimination, misconduct or safety concerns anonymously, confidentially or by name. Your report is encrypted on your device, and only the two committee members chosen for it can read it.",
+    "optionsSub": "What counts, what happens next and who can read your report",
+    "supportSub": "Helplines and services, filtered by type of concern",
+    "feat": {
+      "eyebrow": "Built for safety",
+      "title": "Security you can understand",
+      "sub": "Every protection works automatically, and SpeakSafe explains it in plain words.",
+      "f1": {
+        "t": "Encrypted on your device",
+        "b": "Reports, files and messages are locked before they are sent. The server and the admin only ever store unreadable data."
+      },
+      "f2": {
+        "t": "You choose who reads it",
+        "b": "Two committee members read each report. You can keep anyone else away from it."
+      },
+      "f3": {
+        "t": "\"Not alone\" matching",
+        "b": "Hold your report until someone else names the same person, then both are sent together."
+      },
+      "f4": {
+        "t": "Private journal",
+        "b": "Write things down with rough dates and keep evidence safely before you decide to report."
+      },
+      "f5": {
+        "t": "Safe password",
+        "b": "If someone forces you to open SpeakSafe, a second password shows an empty space instead."
+      },
+      "f6": {
+        "t": "Nothing can be deleted",
+        "b": "Reports and records cannot be removed or changed, and every action is written to a tamper-evident log."
+      }
+    },
+    "preview": {
+      "type": "Type",
+      "mode": "Identity",
+      "readers": "Readers",
+      "locked": "Only you and the two assigned members can read this.",
+      "seal": "Tamper-proof seal matches",
+      "example": "Example of a report"
     }
   },
   "help": {
@@ -177,7 +223,23 @@
     "draftTitle": "Continue your report",
     "draftStep": "Step {{n}} of 6 · {{name}}",
     "casesCount_one": "{{count}} case",
-    "casesCount_other": "{{count}} cases"
+    "casesCount_other": "{{count}} cases",
+    "shortcuts": "Go to",
+    "stat": {
+      "cases": "My cases",
+      "messages": "New messages",
+      "journal": "Journal entries",
+      "draft": "Unfinished report",
+      "draftStep": "Step {{n}} of 6",
+      "noDraft": "None"
+    },
+    "secTitle": "Security checkup",
+    "secCta": "Open checkup",
+    "secAll": "Everything is set up.",
+    "secTodo_one": "{{count}} thing to fix",
+    "secTodo_other": "{{count}} things to fix",
+    "activity": "Recent activity",
+    "activityEmpty": "Nothing yet. When the committee reads or replies to a report, you will see it here."
   },
   "break": {
     "saved": "Everything you saved is safe",
@@ -403,7 +465,14 @@
     "loading": "Unlocking your cases…",
     "empty": "You haven't sent a report yet.",
     "emptyHint": "When you do, it will appear here with its progress and any messages.",
-    "sentOn": "Sent {{date}}"
+    "sentOn": "Sent {{date}}",
+    "type": "Type",
+    "messagesRow": "Messages",
+    "noNewMessages": "No new messages",
+    "linked": "Linked report found",
+    "notLinked": "No linked report",
+    "waitingMatch": "Waiting for a match",
+    "open": "Open"
   },
   "caseView": {
     "notFound": "We couldn't find this case in your private space.",
@@ -646,7 +715,10 @@
       "report": "Report a concern",
       "journal": "Open my journal",
       "support": "See support and helplines"
-    }
+    },
+    "onPage": "On this page",
+    "ready": "Ready when you are",
+    "readySub": "Report now, keep a private record first, or simply read and come back later."
   },
   "support": {
     "title": "Support and helplines",
@@ -740,5 +812,145 @@
     "bannerBody": "Another report names the same person. Both reports are now with the committee. You won't be told who sent the other one, and they won't be told about you.",
     "badge": "Not alone",
     "personId": "About (ID)"
+  },
+  "account": {
+    "title": "My account",
+    "loggedInAs": "You are logged in as {{name}}.",
+    "loading": "Loading…",
+    "link": "Safe password and account",
+    "safeTitle": "Safe password",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "safeWhat": "If someone ever forces you to open SpeakSafe in front of them, you can type a second, \"safe\" password instead of your real one. It opens a normal-looking private space that is empty, so the person sees nothing of yours.",
+    "s1": "Choose a safe password here, different from your real one. Remember it.",
+    "s2": "If you are forced to log in, use the normal login page and your usual username, but type the safe password.",
+    "s3": "SpeakSafe opens an empty space. Nothing on the screen shows that it is not your real one. Later, log in with your real password as usual.",
+    "limitsTitle": "What it can and cannot do",
+    "l1": "It protects you from someone looking at your screen. It does not protect against someone who controls the SpeakSafe server or database.",
+    "l2": "Your recovery words still open your real space. Keep them somewhere private.",
+    "l3": "If you reset your password with your recovery words, the safe password is removed and you can set a new one.",
+    "setTitle": "Turn on a safe password",
+    "changeTitle": "Change your safe password",
+    "current": "Your current (real) password",
+    "safe": "Safe password",
+    "safeHint": "At least 10 characters, and different from your real password.",
+    "again": "Type the safe password again",
+    "setBtn": "Turn on safe password",
+    "changeBtn": "Save new safe password",
+    "saving": "Saving…",
+    "offTitle": "Turn off the safe password",
+    "offBtn": "Turn off safe password",
+    "on": "Your safe password is on. Keep it in your memory, not written next to your real password.",
+    "changed": "Your safe password was changed.",
+    "off": "Your safe password is off.",
+    "mismatch": "The two safe passwords don't match.",
+    "same": "Your safe password must be different from your real password.",
+    "wordsTitle": "Forgot your password?",
+    "wordsBody": "Log out, then choose \"Forgot your password?\" on the login page and enter your 6 recovery words. That opens your real space and lets you choose a new password.",
+    "safeRemovedAfterReset": "Your safe password was turned off because your password changed. You can set a new one under My account.",
+    "yourSpace": "Your private space",
+    "noPersonal": "No email, phone number or real name is linked to this space."
+  },
+  "security": {
+    "title": "Security checkup",
+    "sub": "See how well your private space is protected, and fix anything in one step. Only you can see this page.",
+    "loading": "Checking your protection…",
+    "working": "Working…",
+    "score": "{{done}} of {{total}} protections on",
+    "level": {
+      "good": "Well protected",
+      "ok": "Almost there",
+      "low": "Needs attention"
+    },
+    "allDone": "Everything is set up. Test your recovery words again in about 6 months.",
+    "nextStep": "Fix the items marked below. Each one takes less than a minute.",
+    "done": "Done",
+    "thisDevice": "This device",
+    "safe": {
+      "t": "Set a safe password",
+      "done": "Safe password is on",
+      "b": "If someone forces you to open SpeakSafe, the safe password opens an empty space instead of your real one.",
+      "fix": "Set it up"
+    },
+    "words": {
+      "t": "Test your recovery words",
+      "done": "Recovery words tested",
+      "doneOn": "Last tested on {{date}}. They are the only way back in if you forget your password.",
+      "b": "They are the only way back in if you forget your password. Test them about every 6 months.",
+      "fix": "Test my words",
+      "again": "Test them again",
+      "label": "Your 6 recovery words, in order",
+      "placeholder": "word word word word word word",
+      "private": "Your words never leave this device. Only a check value made from them is sent.",
+      "check": "Check my words",
+      "checking": "Checking…",
+      "count": "Please type all 6 words, with a space between each.",
+      "ok": "Your words match. You can always get back in if you forget your password."
+    },
+    "sessions": {
+      "t": "Sign out other devices",
+      "done": "Only this device is signed in",
+      "b": "You are signed in on this device only.",
+      "others_one": "You are also signed in on {{count}} other device. If that wasn't you, sign it out now.",
+      "others_other": "You are also signed in on {{count}} other devices. If that wasn't you, sign them out now.",
+      "fix": "Sign out others",
+      "ok": "All other devices were signed out."
+    },
+    "tab": {
+      "t": "Hide the tab name",
+      "done": "Tab name is hidden on this device",
+      "b": "The browser tab shows “Notes” instead of “SpeakSafe”, so someone glancing at your screen won't see it. Recommended if others use this device.",
+      "fix": "Turn on"
+    },
+    "devices": {
+      "title": "Where you're signed in",
+      "this": "This device",
+      "other": "Another device",
+      "since": "Signed in {{date}}",
+      "seen": "Last active {{date}}",
+      "note": "SpeakSafe never stores IP addresses or device names, so only times are shown."
+    },
+    "always": {
+      "title": "Always on: nothing to do",
+      "a1": "Reports, journal and files are encrypted on your device before they are sent.",
+      "a2": "Your IP address is never stored.",
+      "a3": "You are logged out after 10 minutes without activity.",
+      "a4": "Quick exit (Shift + Esc) leaves the site at once.",
+      "a5": "Every report gets a tamper-proof seal."
+    }
+  },
+  "notes": {
+    "title": "Notifications",
+    "new": "New",
+    "count_one": "{{count}} new",
+    "count_other": "{{count}} new",
+    "markAll": "Mark all as read",
+    "loading": "Loading…",
+    "empty": "Nothing yet. Committee replies and updates on your reports will appear here.",
+    "private": "Worked out on this device only. Nothing is emailed or texted.",
+    "announcement": "Announcement",
+    "message": "The committee sent you a message on {{id}}",
+    "opened": "The committee opened your report {{id}}",
+    "status": "{{id}} is now: {{status}}",
+    "linked": "Another report names the same person as {{id}}",
+    "feedback": "{{id}} is closed. Tell us how it went"
+  },
+  "feedback": {
+    "title": "How did we do?",
+    "sub": "Your case is closed. Your answer helps the committee improve how reports are handled.",
+    "question": "Overall, how was the process?",
+    "r1": "Very poor",
+    "r2": "Poor",
+    "r3": "Okay",
+    "r4": "Good",
+    "r5": "Very good",
+    "comment": "Anything you'd like to add?",
+    "optional": "optional",
+    "commentHint": "For example: what helped, or what was hard. Please don't include names.",
+    "private": "Your answer is saved without your case ID and with the month only, so nobody can trace it back to your report.",
+    "send": "Send feedback",
+    "sending": "Sending…",
+    "pick": "Please choose a rating from 1 to 5.",
+    "thanks": "Thank you for your feedback. It was saved without your case ID."
   }
 }

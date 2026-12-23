@@ -3,7 +3,7 @@ import { openJson, sealJson } from './reportCrypto';
 
 // The encrypted list of this person's cases (only their browser can read it).
 export interface VaultCase { id: string; ref: string; at: string; lastReadAt?: string }
-export interface Vault { v: 1; cases: VaultCase[] }
+export interface Vault { v: 1; cases: VaultCase[]; announcementsSeenAt?: string }
 
 export async function loadVault(masterKey: Uint8Array): Promise<Vault> {
   const { vaultEnc } = await api<{ vaultEnc: string | null }>('/reporter/vault');
@@ -23,5 +23,9 @@ export async function markCaseRead(masterKey: Uint8Array, id: string) {
   const c = v.cases.find((x) => x.id === id);
   if (!c) return;
   c.lastReadAt = new Date().toISOString();
+  await api('/reporter/vault', { method: 'PUT', body: { vaultEnc: await sealJson(masterKey, v) } });
+}
+
+export async function saveVault(masterKey: Uint8Array, v: Vault) {
   await api('/reporter/vault', { method: 'PUT', body: { vaultEnc: await sealJson(masterKey, v) } });
 }

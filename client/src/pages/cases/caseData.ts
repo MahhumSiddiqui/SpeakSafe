@@ -11,7 +11,7 @@ export interface CaseMeta {
   firstViewedAt: string | null;
   history: { at: string; to: Status }[];
   messages: { id: string; from: 'me' | 'committee'; nonce: string; ciphertext: string; createdAt: string }[];
-  held: boolean; releasedAt: string | null; notAlone: number;
+  held: boolean; releasedAt: string | null; notAlone: number; feedbackGiven: boolean;
 }
 export interface ReportContent {
   category: { name: string }; aboutOther: boolean; description: string; when: string; where: string;

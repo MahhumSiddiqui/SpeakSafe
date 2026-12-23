@@ -1,11 +1,17 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Layout } from '../components/Layout';
-import { HeroArt, Icon } from '../components/Icon';
+import { Icon } from '../components/Icon';
 import { ReadAloud } from '../components/ReadAloud';
 import { HelpNow } from '../components/HelpNow';
+import { Reveal } from '../components/Motion';
 
-// Welcome page for people who are not logged in (FR-1). Phone: one column. Desktop: welcome left, privacy and help right.
+// Welcome page for visitors (FR-1), design v3: a professional landing page that uses the full width.
+const FEATURES = [
+  { key: 'f1', icon: 'lock' }, { key: 'f2', icon: 'users' }, { key: 'f3', icon: 'shield' },
+  { key: 'f4', icon: 'book' }, { key: 'f5', icon: 'key' }, { key: 'f6', icon: 'check' },
+] as const;
+
 export default function Home() {
   const { t } = useTranslation();
   const steps = [
@@ -15,73 +21,110 @@ export default function Home() {
   ];
   return (
     <Layout>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
-        <div className="flex flex-col gap-5">
-          <section className="hero flex flex-col gap-3 pe-28 lg:min-h-[19rem] lg:justify-center lg:p-12">
-            <span className="hidden lg:block"><HeroArtLarge /></span>
-            <span className="lg:hidden"><HeroArt /></span>
-            <h1 data-read className="relative text-[1.75rem] leading-tight font-extrabold lg:max-w-[20rem] lg:text-[2.6rem] xl:max-w-[24rem]">{t('home.title')}</h1>
-            <p data-read className="relative text-muted lg:max-w-[20rem] lg:text-lg xl:max-w-[24rem]">{t('home.intro')}</p>
-            <div className="relative hidden flex-wrap gap-3 pt-3 lg:flex">
-              <Link to="/signup" className="btn btn-primary whitespace-nowrap"><Icon name="shield" size={20} />{t('home.signup')}</Link>
-              <Link to="/login" className="btn btn-outline whitespace-nowrap">{t('home.login')}</Link>
+      <div className="flex flex-col gap-14 lg:gap-20">
+        {/* Hero */}
+        <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pt-8">
+          <Reveal className="flex flex-col gap-5">
+            <span className="eyebrow">{t('home.eyebrow')}</span>
+            <h1 data-read className="text-[2rem] leading-[1.15] font-bold tracking-tight text-text lg:text-[3.1rem]">{t('home.title')}</h1>
+            <p data-read className="max-w-xl text-lg text-muted">{t('home.lead')}</p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link to="/signup" className="btn btn-primary whitespace-nowrap !px-5"><Icon name="shield" size={19} />{t('home.signup')}</Link>
+              <Link to="/login" className="btn btn-outline whitespace-nowrap !px-5">{t('home.login')}</Link>
             </div>
-          </section>
-          <ReadAloud />
-          <div className="flex flex-col gap-2.5 lg:hidden">
-            <Link to="/signup" className="btn btn-primary w-full"><Icon name="shield" size={20} />{t('home.signup')}</Link>
-            <Link to="/login" className="btn btn-outline w-full">{t('home.login')}</Link>
-          </div>
-          <section aria-labelledby="how-h" className="hidden flex-col gap-3 lg:flex">
-            <h2 id="how-h" data-read className="text-lg font-bold">{t('home.how.title')}</h2>
-            <ol className="grid grid-cols-3 gap-4">
-              {steps.map((s, i) => (
-                <li key={i} className="card flex flex-col gap-2.5">
-                  <span className="icon-tile sm"><Icon name={s.icon} size={20} /></span>
-                  <span data-read className="font-bold">{s.title}</span>
-                  <span data-read className="text-sm text-muted">{s.body}</span>
-                </li>
+            <ul className="flex flex-col gap-2 pt-2 text-[.95rem] text-text-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {(['p1', 'p2', 'p3'] as const).map((k) => (
+                <li key={k} data-read className="flex items-center gap-2"><span className="text-primary"><Icon name="check" size={17} stroke={2.6} /></span>{t(`home.privacy.${k}`)}</li>
               ))}
-            </ol>
-          </section>
-          <div className="grid grid-cols-2 gap-3 lg:gap-4">
-            <Link to="/options" className="card flex flex-col items-start gap-2.5 lg:flex-row lg:items-center lg:gap-4">
-              <span className="icon-tile sm"><Icon name="info" size={20} /></span>
-              <span className="font-bold">{t('home.options')}</span>
+            </ul>
+            <ReadAloud />
+          </Reveal>
+          <Reveal delay={150}><PreviewCard /></Reveal>
+        </section>
+
+        {/* How it works */}
+        <section aria-labelledby="how-h" className="flex flex-col gap-6">
+          <Reveal className="flex flex-col gap-2">
+            <span className="eyebrow">{t('home.how.eyebrow')}</span>
+            <h2 id="how-h" data-read className="text-2xl font-bold lg:text-[1.75rem]">{t('home.how.title')}</h2>
+          </Reveal>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {steps.map((s, i) => (
+              <Reveal as="li" key={i} delay={i * 110} className="card lift flex h-full flex-col gap-3 !p-6">
+                <span className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-sm font-bold text-on-navy">{i + 1}</span>
+                  <span data-read className="text-lg font-semibold">{s.title}</span>
+                </span>
+                <span data-read className="text-muted">{s.body}</span>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+
+        {/* Features */}
+        <section aria-labelledby="feat-h" className="flex flex-col gap-6">
+          <Reveal className="flex flex-col gap-2">
+            <span className="eyebrow">{t('home.feat.eyebrow')}</span>
+            <h2 id="feat-h" data-read className="text-2xl font-bold lg:text-[1.75rem]">{t('home.feat.title')}</h2>
+            <p data-read className="max-w-3xl text-muted">{t('home.feat.sub')}</p>
+          </Reveal>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <Reveal as="li" key={f.key} delay={(i % 3) * 110} className="card lift flex h-full flex-col gap-3 !p-6">
+                <span className="icon-tile"><Icon name={f.icon} size={21} /></span>
+                <b data-read className="text-[1.05rem] font-semibold">{t(`home.feat.${f.key}.t`)}</b>
+                <span data-read className="text-[.95rem] text-muted">{t(`home.feat.${f.key}.b`)}</span>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+
+        {/* Help and guidance */}
+        <Reveal as="section" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <HelpNow />
+          <div className="grid gap-4">
+            <Link to="/options" className="card lift flex items-center gap-4 !p-6">
+              <span className="icon-tile"><Icon name="info" size={21} /></span>
+              <span className="flex flex-1 flex-col"><b className="text-[1.05rem] font-semibold">{t('home.options')}</b><span className="text-[.95rem] text-muted">{t('home.optionsSub')}</span></span>
+              <span className="text-muted rtl:rotate-180"><Icon name="arrow" size={18} /></span>
             </Link>
-            <Link to="/support" className="card flex flex-col items-start gap-2.5 lg:flex-row lg:items-center lg:gap-4">
-              <span className="icon-tile sm"><Icon name="lifebuoy" size={20} /></span>
-              <span className="font-bold">{t('home.support')}</span>
+            <Link to="/support" className="card lift flex items-center gap-4 !p-6">
+              <span className="icon-tile"><Icon name="lifebuoy" size={21} /></span>
+              <span className="flex flex-1 flex-col"><b className="text-[1.05rem] font-semibold">{t('home.support')}</b><span className="text-[.95rem] text-muted">{t('home.supportSub')}</span></span>
+              <span className="text-muted rtl:rotate-180"><Icon name="arrow" size={18} /></span>
             </Link>
           </div>
-        </div>
-        <div className="flex flex-col gap-5">
-          <section className="card-soft flex flex-col gap-3 lg:p-6" aria-labelledby="privacy-h">
-            <h2 id="privacy-h" data-read className="font-bold lg:text-lg">{t('home.privacy.title')}</h2>
-            <ul className="flex flex-col gap-3 text-[.95rem]">
-              <li data-read className="flex items-center gap-3"><span className="icon-tile sm !bg-surface"><Icon name="lock" size={18} /></span>{t('home.privacy.p1')}</li>
-              <li data-read className="flex items-center gap-3"><span className="icon-tile sm !bg-surface"><Icon name="eye" size={18} /></span>{t('home.privacy.p2')}</li>
-              <li data-read className="flex items-center gap-3"><span className="icon-tile sm !bg-surface"><Icon name="shield" size={18} /></span>{t('home.privacy.p3')}</li>
-            </ul>
-          </section>
-          <HelpNow />
-        </div>
+        </Reveal>
       </div>
     </Layout>
   );
 }
 
-function HeroArtLarge() {
+/** An illustration of what a reporter sees: built from the real interface parts, with example values. */
+function PreviewCard() {
+  const { t } = useTranslation();
   return (
-    <svg width="190" height="165" viewBox="0 0 150 130" aria-hidden="true" focusable="false" className="pointer-events-none absolute end-6 top-1/2 -translate-y-1/2 rtl:scale-x-[-1]">
-      <circle cx="80" cy="66" r="52" fill="var(--ill-1)" />
-      <circle cx="44" cy="96" r="28" fill="var(--ill-2)" opacity=".9" />
-      <circle cx="122" cy="24" r="14" fill="var(--ill-3)" />
-      <path d="M80 30c16 12 20 34 6 52-11-14-15-34-6-52z" fill="var(--primary)" opacity=".8" />
-      <path d="M86 82c-3-16-1-34-6-52" stroke="var(--surface)" strokeWidth="2" fill="none" />
-      <circle cx="28" cy="34" r="3.5" fill="var(--accent)" opacity=".7" />
-      <circle cx="48" cy="18" r="2.2" fill="var(--primary)" />
-      <circle cx="132" cy="96" r="4" fill="var(--primary)" opacity=".5" />
-    </svg>
+    <div aria-hidden="true" className="relative hidden lg:block">
+      <div className="absolute -inset-4 rounded-2xl bg-primary-soft" />
+      <span className="absolute -top-7 start-2 z-10 rounded-md bg-navy px-2.5 py-1 text-xs font-semibold tracking-wide text-on-navy uppercase">{t('home.preview.example')}</span>
+      <div className="card relative flex flex-col gap-4 !p-6 shadow-lg">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-lg font-bold">SS-7K2P-QX4M</span>
+          <span className="badge badge-rev">{t('status.UNDER_REVIEW')}</span>
+        </div>
+        <div className="grid grid-cols-3 gap-3 text-sm">
+          <div className="rounded-lg bg-surface-2 p-3"><div className="text-xs text-muted">{t('home.preview.type')}</div><b>{t('categories.Harassment')}</b></div>
+          <div className="rounded-lg bg-surface-2 p-3"><div className="text-xs text-muted">{t('home.preview.mode')}</div><b>{t('mode.ANONYMOUS.title')}</b></div>
+          <div className="rounded-lg bg-surface-2 p-3"><div className="text-xs text-muted">{t('home.preview.readers')}</div><b>2</b></div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="h-2.5 w-full rounded bg-surface-2" /><div className="h-2.5 w-11/12 rounded bg-surface-2" /><div className="h-2.5 w-3/4 rounded bg-surface-2" />
+        </div>
+        <div className="flex items-center gap-2 rounded-lg border border-line p-3 text-sm">
+          <span className="text-primary"><Icon name="lock" size={17} /></span>{t('home.preview.locked')}
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted"><span className="text-[var(--b-clo)]"><Icon name="check" size={16} stroke={2.6} /></span>{t('home.preview.seal')}</div>
+      </div>
+    </div>
   );
 }

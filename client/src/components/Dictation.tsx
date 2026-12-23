@@ -25,7 +25,7 @@ export function Dictation({ onText, onUseVoiceNote }: { onText: (text: string) =
 
   if (!agreed) {
     return (
-      <div className="flex flex-col gap-3 rounded-[18px] border-2 border-primary p-4">
+      <div className="flex flex-col gap-3 rounded-xl border-2 border-primary p-4">
         <h3 className="font-bold">{t('dictation.consentTitle')}</h3>
         <p className="text-[.95rem]">{t('dictation.consentBody')}</p>
         <div className="grid gap-2 sm:grid-cols-2">

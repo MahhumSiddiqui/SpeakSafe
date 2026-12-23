@@ -126,6 +126,7 @@ reporterDataRouter.get('/cases/:id', async (req, res, next) => {
         category: { select: { name: true } },
         attachments: { where: { purpose: 'evidence' }, select: { id: true, kind: true, mimeType: true, size: true, createdAt: true }, orderBy: { createdAt: 'asc' } },
         messages: { select: { id: true, senderType: true, nonce: true, ciphertext: true, createdAt: true }, orderBy: { createdAt: 'asc' } },
+        feedbackGiven: { select: { caseId: true } },
       },
     });
     // Progress the reporter may see: when the committee first opened the case, and each status change.
@@ -156,7 +157,46 @@ reporterDataRouter.get('/cases/:id', async (req, res, next) => {
       releasedAt: c.releasedAt,
       // "Not alone": how many other reports name the same person. Never which ones, or who wrote them.
       notAlone: (await linkedCases(prisma, id)).length,
+      feedbackGiven: !!c.feedbackGiven,
     });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- Feedback after the case is closed (HCI evaluation) ----
+// The rating is saved WITHOUT the case ID and with the month only, in a separate table from the
+// "already gave feedback" marker. On purpose there is no audit entry: it would tie a time to this case.
+const feedbackBody = z.object({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(500).optional() });
+
+reporterDataRouter.post('/cases/:id/feedback', async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    await requireCaseAuth(req, id);
+    const b = feedbackBody.parse(req.body);
+    const c = await prisma.case.findUniqueOrThrow({ where: { id }, select: { status: true, feedbackGiven: true } });
+    if (c.status !== 'CLOSED') throw new HttpError(400, 'You can give feedback once your case is closed.');
+    if (c.feedbackGiven) throw new HttpError(409, 'You have already given feedback for this case. Thank you!');
+    const now = new Date();
+    const period = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    await prisma.$transaction([
+      prisma.feedbackGiven.create({ data: { caseId: id } }),
+      prisma.feedback.create({ data: { rating: b.rating, comment: b.comment || null, period } }),
+    ]);
+    res.status(201).json({ ok: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- Announcements from the admin (no author is shown to reporters) ----
+reporterDataRouter.get('/announcements', async (_req, res, next) => {
+  try {
+    const rows = await prisma.announcement.findMany({
+      where: { active: true }, orderBy: { createdAt: 'desc' }, take: 10,
+      select: { id: true, title: true, body: true, important: true, createdAt: true },
+    });
+    res.json(rows);
   } catch (e) {
     next(e);
   }

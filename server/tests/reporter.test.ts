@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
 import { randomBytes } from 'node:crypto';
+import { altcha } from './altcha.js';
 import { createApp } from '../src/app.js';
 
 const app = createApp();
@@ -19,7 +20,7 @@ describe('reporter private space', () => {
   let csrf = '';
 
   beforeAll(async () => {
-    const res = await request(app).post('/api/reporter/signup').send({
+    const res = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
       username: name, ...pw, masterKeyEnc: b(72), ...rec, masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
     });
     expect(res.status).toBe(201);
@@ -30,7 +31,7 @@ describe('reporter private space', () => {
   });
 
   it('rejects a duplicate username', async () => {
-    const res = await request(app).post('/api/reporter/signup').send({
+    const res = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
       username: name, ...pw, masterKeyEnc: b(72), ...rec, masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
     });
     expect(res.status).toBe(409);
@@ -91,7 +92,7 @@ describe('reporter private space', () => {
   });
 
   it('logout ends the session', async () => {
-    const login = await request(app).post('/api/reporter/signup').send({
+    const login = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
       username: name + '-b', ...pw, masterKeyEnc: b(72), ...rec, masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
     });
     const c = cookieOf(login);

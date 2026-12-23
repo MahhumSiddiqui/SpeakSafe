@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { authenticator } from 'otplib';
 import { createHash, randomBytes } from 'node:crypto';
+import { altcha } from './altcha.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/db.js';
 
@@ -18,15 +19,16 @@ async function freshHandler(n: number) {
   return u;
 }
 
-async function signInWithSetup(n: number): Promise<Sess & { codes: string[]; secret: string }> {
+async function signInWithSetup(n: number): Promise<Sess & { codes: string[]; secret: string; used: string }> {
   await freshHandler(n);
   const l = await request(app).post('/api/staff/login').send({ email: `handler${n}@speaksafe.test`, password: PW });
   expect(l.body.next).toBe('setup');
   const s = await request(app).post('/api/staff/mfa/setup').send({ token: l.body.token });
   expect(s.body.otpauth).toMatch(/^otpauth:\/\/totp\/SpeakSafe/);
-  const c = await request(app).post('/api/staff/mfa/confirm').send({ token: l.body.token, code: authenticator.generate(s.body.secret) });
+  const used = authenticator.generate(s.body.secret);
+  const c = await request(app).post('/api/staff/mfa/confirm').send({ token: l.body.token, code: used });
   expect(c.status).toBe(200);
-  return { cookie: cookieOf(c), csrf: c.body.me.csrfToken, id: c.body.me.id, codes: c.body.recoveryCodes, secret: s.body.secret };
+  return { cookie: cookieOf(c), csrf: c.body.me.csrfToken, id: c.body.me.id, codes: c.body.recoveryCodes, secret: s.body.secret, used };
 }
 
 const as = (s: Sess) => ({
@@ -56,7 +58,7 @@ beforeAll(async () => {
   h2 = await signInWithSetup(2);
   h3 = await signInWithSetup(3);
   // A reporter files a case, keeping handler3 away -> readers are handler1 and handler2.
-  const rep = await request(app).post('/api/reporter/signup').send({
+  const rep = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
     username: `st-${randomBytes(3).toString('hex')}`, pwSalt: b(16), authKey: b(), masterKeyEnc: b(72),
     recSalt: b(16), recAuthKey: b(), masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
   });
@@ -86,8 +88,8 @@ describe('staff sign-in and MFA', () => {
   it('asks for the 6-digit code after the password, and refuses a replayed code', async () => {
     const l = await request(app).post('/api/staff/login').send({ email: 'handler1@speaksafe.test', password: PW });
     expect(l.body.next).toBe('mfa');
-    // The code used during setup is in the same 30-second window: it must not work twice.
-    const replay = await request(app).post('/api/staff/mfa/verify').send({ token: l.body.token, code: authenticator.generate(h1.secret) });
+    // The exact code used during setup must never work a second time.
+    const replay = await request(app).post('/api/staff/mfa/verify').send({ token: l.body.token, code: h1.used });
     expect(replay.status).toBe(401);
     const wrong = await request(app).post('/api/staff/mfa/verify').send({ token: l.body.token, code: '000000' });
     expect(wrong.status).toBe(401);

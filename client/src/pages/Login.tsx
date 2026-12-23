@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Layout } from '../components/Layout';
 import { AuthShell } from '../components/AuthShell';
-import { HeroArt, Icon } from '../components/Icon';
+import { Icon } from '../components/Icon';
 import { Busy, FormError, PasswordField, TextField } from '../components/Field';
 import { useReporter } from '../auth/ReporterAuth';
 import { errorText } from '../lib/errors';
@@ -40,11 +40,10 @@ export default function Login() {
     <Layout>
       <AuthShell>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <section className="hero flex flex-col gap-2 pe-28">
-          <HeroArt />
-          <h1 className="relative text-[1.65rem] leading-tight font-extrabold">{t('login.title')}</h1>
-          <p className="relative text-muted">{t('login.intro')}</p>
-        </section>
+        <div className="flex flex-col gap-1.5">
+          <h1 data-read className="page-title">{t('login.title')}</h1>
+          <p data-read className="text-muted">{t('login.intro')}</p>
+        </div>
         <TextField label={t('auth.username')} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="off" spellCheck={false} />
         <PasswordField label={t('auth.password')} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <FormError message={error} />

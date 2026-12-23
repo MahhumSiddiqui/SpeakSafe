@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, setCsrfToken } from '../lib/api';
+import { takeAltcha } from '../lib/altcha';
 import { createAccountKeys, deriveKeys, fromB64, normalizePhrase, open, rewrapForPassword, sodium, toB64 } from '../lib/keys';
 
 // The reporter's private space. The master key lives only in this tab (sessionStorage), never on the server.
@@ -7,7 +8,7 @@ import { createAccountKeys, deriveKeys, fromB64, normalizePhrase, open, rewrapFo
 interface Bundle { username: string; masterKeyEnc: string; secretKeyEnc: string; publicKey: string; csrfToken: string }
 interface Session { username: string; masterKey: Uint8Array }
 type Status = 'loading' | 'in' | 'out';
-export type Flash = 'welcome' | 'recovered' | null;
+export type Flash = 'welcome' | 'recovered' | 'recoveredSafe' | null;
 
 const STORE = 'ss.session';
 export const IDLE_LOCK_MS = 10 * 60 * 1000;
@@ -81,8 +82,8 @@ export function ReporterAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signup: Ctx['signup'] = async (username, password, words) => {
-    const { payload, masterKey } = await createAccountKeys(password, words.join(' '));
-    const b = await api<Bundle>('/reporter/signup', { body: { username, ...payload } });
+    const [{ payload, masterKey }, altcha] = await Promise.all([createAccountKeys(password, words.join(' ')), takeAltcha()]);
+    const b = await api<Bundle>('/reporter/signup', { body: { username, ...payload, altcha } });
     setFlash('welcome');
     await finish(b, masterKey);
   };
@@ -101,8 +102,8 @@ export function ReporterAuthProvider({ children }: { children: ReactNode }) {
     const v = await api<{ masterKeyRecEnc: string; resetToken: string }>('/reporter/recover/verify', { body: { username, recAuthKey: rec.authKey } });
     const masterKey = await open(rec.wrapKey, v.masterKeyRecEnc);
     const next = await rewrapForPassword(newPassword, masterKey);
-    const b = await api<Bundle>('/reporter/recover/reset', { body: { resetToken: v.resetToken, ...next } });
-    setFlash('recovered');
+    const b = await api<Bundle & { safePasswordRemoved?: boolean }>('/reporter/recover/reset', { body: { resetToken: v.resetToken, ...next } });
+    setFlash(b.safePasswordRemoved ? 'recoveredSafe' : 'recovered');
     await finish(b, masterKey);
   };
 

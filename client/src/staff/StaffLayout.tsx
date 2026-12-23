@@ -58,53 +58,71 @@ export function StaffLayout({ children, wide = true }: { children: ReactNode; wi
         { to: '/admin/categories', icon: 'folder', label: 'Categories' },
         { to: '/admin/audit', icon: 'shield', label: 'Audit log' },
         { to: '/admin/stats', icon: 'chart', label: 'Statistics' },
+        { to: '/admin/announcements', icon: 'info', label: 'Announcements' },
       ]
     : [{ to: '/staff', icon: 'folder', label: 'My cases' }]).concat([{ to: '/staff/account', icon: 'key', label: 'My account' }]);
 
+  const home = signedIn ? (me.role === 'ADMIN' ? '/admin' : '/staff') : '/staff/login';
+  const area = me?.role === 'ADMIN' ? 'Admin console' : 'Committee';
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
+    <div className="flex min-h-screen bg-bg text-text">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:p-3">Skip to main content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-4 py-2.5 lg:px-8">
-          <Link to={signedIn ? (me.role === 'ADMIN' ? '/admin' : '/staff') : '/staff/login'} className="flex min-h-11 items-center gap-2 font-extrabold text-text no-underline">
-            <Logo /> SpeakSafe <span className="font-semibold text-muted">· {me?.role === 'ADMIN' ? 'Admin' : 'Committee'}</span>
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label="Colours" className="hidden items-center gap-1 rounded-xl border border-line bg-surface p-1 lg:flex">
-              {THEMES.map((x) => (
-                <button key={x.id} type="button" role="radio" aria-checked={prefs.theme === x.id} onClick={() => update({ theme: x.id })}
-                  className={`flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold ${prefs.theme === x.id ? 'bg-primary text-on-primary' : 'text-text-2 hover:bg-surface-2'}`}>
-                  <Icon name={x.icon} size={16} />{x.label}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn btn-sm border border-line bg-surface !px-3 text-text" onClick={() => setDisplay(true)}><Icon name="sun" size={18} />Display</button>
-            {signedIn && (
-              <>
-                <span className="hidden items-center gap-1.5 text-sm text-muted xl:flex"><Icon name="clock" size={16} />Signs out after 15 min idle</span>
-                <span className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary">{me.displayName.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
-                  <span className="hidden text-sm font-semibold sm:inline">{me.displayName}</span>
-                </span>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => logout()}><Icon name="logout" size={16} />Sign out</button>
-              </>
-            )}
+      {signedIn && (
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy px-3 py-5 text-on-navy md:flex">
+          <Link to={home} className="mb-1 flex min-h-11 items-center gap-2.5 px-3 text-lg font-bold text-on-navy no-underline"><Logo onNavy />SpeakSafe</Link>
+          <p className="mb-6 px-3 text-sm text-on-navy-muted">{area}</p>
+          <p className="eyebrow mb-2 px-3 !text-on-navy-muted">Menu</p>
+          <nav aria-label={area} className="flex flex-col gap-1">
+            {nav.map((n) => (
+              <NavLink key={n.to} to={n.to} end className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-[.95rem] font-medium no-underline ${isActive ? 'bg-navy-2 text-on-navy' : 'text-on-navy-muted hover:bg-navy-2 hover:text-on-navy'}`}>
+                <Icon name={n.icon} size={19} />{n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-auto flex flex-col gap-3 border-t border-white/10 px-3 pt-4">
+            <span className="flex items-center gap-1.5 text-xs text-on-navy-muted"><Icon name="clock" size={14} />Signs out after 15 min idle</span>
+            <button type="button" className="flex min-h-11 items-center gap-3 rounded-lg text-start text-[.95rem] font-medium text-on-navy-muted hover:text-on-navy" onClick={() => logout()}><Icon name="logout" size={19} />Sign out</button>
           </div>
-        </div>
-      </header>
-      <div className="mx-auto flex w-full max-w-[90rem] flex-1">
+        </aside>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+          <div className={`flex min-h-16 items-center gap-3 px-4 py-2 lg:px-8 ${signedIn ? '' : 'mx-auto w-full max-w-7xl'}`}>
+            <Link to={home} className={`flex min-h-11 items-center gap-2 font-bold text-text no-underline ${signedIn ? 'md:hidden' : ''}`}>
+              <Logo /> SpeakSafe <span className="hidden font-medium text-muted sm:inline">· {area}</span>
+            </Link>
+            <div className="ms-auto flex items-center gap-2">
+              <div role="radiogroup" aria-label="Colours" className="hidden items-center gap-0.5 rounded-lg border border-line bg-surface-2 p-0.5 xl:flex">
+                {THEMES.map((x) => (
+                  <button key={x.id} type="button" role="radio" aria-checked={prefs.theme === x.id} onClick={() => update({ theme: x.id })}
+                    className={`flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium ${prefs.theme === x.id ? 'bg-surface text-text shadow-sm ring-1 ring-line' : 'text-muted hover:text-text'}`}>
+                    <Icon name={x.icon} size={16} />{x.label}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn btn-outline btn-sm !px-3" aria-label="Display" onClick={() => setDisplay(true)}><Icon name="sun" size={17} /><span className="hidden sm:inline">Display</span></button>
+              {signedIn && (
+                <>
+                  <span className="ms-1 flex items-center gap-2 border-s border-line ps-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold text-on-navy">{me.displayName.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                    <span className="hidden flex-col leading-tight sm:flex"><span className="text-sm font-semibold">{me.displayName}</span><span className="text-xs text-muted">{me.role === 'ADMIN' ? 'Administrator' : 'Committee member'}</span></span>
+                  </span>
+                  <button type="button" className="btn btn-outline btn-sm whitespace-nowrap md:hidden" onClick={() => logout()}><Icon name="logout" size={16} />Sign out</button>
+                </>
+              )}
+            </div>
+          </div>
+        </header>
         {signedIn && (
-          <aside className="hidden w-60 shrink-0 border-e border-line bg-surface px-3 py-6 md:block">
-            <nav aria-label="Committee" className="flex flex-col gap-1">
-              {nav.map((n) => (
-                <NavLink key={n.to} to={n.to} end className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold no-underline ${isActive ? 'bg-primary-soft text-primary' : 'text-text-2 hover:bg-surface-2'}`}>
-                  <Icon name={n.icon} size={20} />{n.label}
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
+          <nav aria-label={area} className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-1.5 md:hidden">
+            {nav.map((n) => (
+              <NavLink key={n.to} to={n.to} end className={({ isActive }) => `flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium no-underline ${isActive ? 'bg-primary-soft text-primary' : 'text-text-2'}`}>
+                <Icon name={n.icon} size={17} />{n.label}
+              </NavLink>
+            ))}
+          </nav>
         )}
-        <main id="main" className={`mx-auto w-full min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8 ${wide ? '' : 'max-w-xl'}`}>{children}</main>
+        <main id="main" className={`w-full min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8 ${wide ? 'max-w-[90rem]' : 'mx-auto max-w-xl'}`}>{children}</main>
       </div>
       <DisplayPanel open={display} onClose={() => setDisplay(false)} />
       {signedIn && <IdleDialog />}

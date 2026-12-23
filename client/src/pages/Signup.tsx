@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Busy, FormError, PasswordField, TextField } from '../components/Field';
 import { ReadAloud } from '../components/ReadAloud';
 import { useReporter } from '../auth/ReporterAuth';
+import { prepareAltcha } from '../lib/altcha';
 import { newRecoveryWords, passwordStrength, suggestUsername } from '../lib/words';
 import { sodium } from '../lib/keys';
 import { errorText } from '../lib/errors';
@@ -48,6 +49,7 @@ export default function Signup() {
 
   useEffect(() => {
     suggestUsername().then(setUsername);
+    prepareAltcha(); // anti-bot check, solved quietly while the person fills in the form
   }, []);
 
   const goStep2 = async (e: FormEvent) => {
@@ -113,7 +115,7 @@ export default function Signup() {
           <Link to="/" className="inline-flex min-h-11 items-center gap-1 self-start text-sm no-underline"><Icon name="back" size={18} />{t('common.back')}</Link>
           <div className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{t('auth.stepOf', { n: 1, total: 2 })}</span>
-            <h1 data-read className="text-[1.65rem] leading-tight font-extrabold">{t('signup.title')}</h1>
+            <h1 data-read className="page-title">{t('signup.title')}</h1>
             <p data-read className="text-muted">{t('signup.intro')}</p>
           </div>
           <ReadAloud />
@@ -152,7 +154,7 @@ export default function Signup() {
           </button>
           <div className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{t('auth.stepOf', { n: 2, total: 2 })}</span>
-            <h1 data-read className="text-[1.65rem] leading-tight font-extrabold">{t('signup.wordsTitle')}</h1>
+            <h1 data-read className="page-title">{t('signup.wordsTitle')}</h1>
             <p data-read className="text-muted">{t('signup.wordsIntro')}</p>
           </div>
           <ReadAloud />

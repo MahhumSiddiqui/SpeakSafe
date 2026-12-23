@@ -12,11 +12,14 @@ import { Composer, MessageThread, type ThreadItem } from '../components/MessageT
 import { decryptMessage, encryptMessage } from '../lib/messages';
 import { encryptBytes } from '../lib/reportCrypto';
 import { postBytes } from '../lib/binary';
+import { buildCasePdf } from './casePdf';
+import { DueBadge, type Deadline } from './Dashboard';
 
 interface Detail {
   id: string; category: string; mode: 'ANONYMOUS' | 'CONFIDENTIAL' | 'NAMED'; status: Status; aboutOther: boolean;
   submittedAt: string; lastActionAt: string | null; releasedAt: string | null; linked: { id: string | null }[]; nonce: string; ciphertext: string; fingerprint: string; sealedKey: string;
   readers: { id: string; displayName: string; me: boolean }[];
+  deadline: Deadline;
   attachments: { id: string; kind: 'image' | 'pdf' | 'voice'; mimeType: string; size: number; createdAt: string }[];
   notes: { id: string; by: string; mine: boolean; nonce: string; ciphertext: string; createdAt: string }[];
   closures: { id: string; status: string; requestedBy: string; requestedByMe: boolean; approvedBy: string | null; requestedAt: string; decidedAt: string | null }[];
@@ -44,6 +47,7 @@ function activityText(a: Detail['activity'][number]) {
     case 'CLOSURE_REQUESTED': return `${a.by} asked to close the case`;
     case 'CASE_CLOSED': return `${a.by} approved closure; case closed`;
     case 'CLOSURE_REJECTED': return `${a.by} did not approve closure`;
+    case 'CASE_EXPORTED': return `${a.by} downloaded a PDF summary`;
     case 'MESSAGE_SENT': return a.by === 'Reporter' ? 'Reporter sent a message' : `${a.by} sent a message to the reporter`;
     default: return a.action;
   }
@@ -52,7 +56,7 @@ function activityText(a: Detail['activity'][number]) {
 export default function StaffCase() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { keys } = useStaff();
+  const { keys, me } = useStaff();
   const [d, setD] = useState<Detail | null>(null);
   const [report, setReport] = useState<ReportContent | null>(null);
   const [contentKey, setContentKey] = useState<Uint8Array | null>(null);
@@ -113,6 +117,29 @@ export default function StaffCase() {
       showToast('Note added');
     });
   };
+
+  const exportPdf = () => act('pdf', async () => {
+    if (!d || !report) return;
+    // Record the export in the audit log FIRST; if that fails, no PDF is made.
+    await api(`/staff/cases/${d.id}/exported`, { method: 'POST' });
+    const due = d.deadline ? `${d.deadline.kind === 'first' ? 'First reply' : 'Next update'} by ${when(d.deadline.dueAt)}${d.deadline.state === 'overdue' ? ' (overdue)' : ''}` : null;
+    const bytes = await buildCasePdf({
+      id: d.id, category: d.category, mode: d.mode[0] + d.mode.slice(1).toLowerCase(), status: STATUS_LABEL[d.status], aboutOther: d.aboutOther,
+      submittedAt: d.submittedAt, fingerprint: d.fingerprint, sealOk, due,
+      report: { description: report.description, when: WHEN[report.when] ?? report.when, where: report.where, subjectId: report.subjectId, identity: report.identity },
+      attachments: d.attachments,
+      messages: thread.map((m) => ({ who: m.who, at: m.at, text: m.payload.text, voice: !!m.payload.voice })),
+      notes: d.notes.map((n) => ({ by: n.by, at: n.createdAt, text: notes[n.id] ?? '' })),
+      activity: d.activity.map((a) => ({ at: a.at, text: activityText(a) })),
+      exportedBy: me?.displayName ?? 'Committee member',
+    });
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `SpeakSafe-${d.id}-summary.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    showToast('PDF downloaded. The export was recorded in the audit log.');
+  });
 
   const startRecuse = async () => {
     setError('');
@@ -175,6 +202,7 @@ export default function StaffCase() {
                   <span className={`badge ${STATUS_BADGE[d.status]} !text-sm`}><span className="h-2 w-2 rounded-full bg-current" />{STATUS_LABEL[d.status]}</span>
                 </div>
                 <p className="text-muted">{d.category} · {d.mode[0] + d.mode.slice(1).toLowerCase()} · received {when(d.submittedAt)}</p>
+                {d.deadline && <span className="mt-1"><DueBadge d={d.deadline} /></span>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-2 text-sm font-semibold">Status
@@ -185,13 +213,14 @@ export default function StaffCase() {
                     <option value="INQUIRY">Inquiry</option>
                   </select>
                 </label>
+                <button type="button" className="btn btn-outline btn-sm" onClick={exportPdf} disabled={!!busy}>{busy === 'pdf' ? <Busy label="Making PDF…" /> : <><Icon name="file" size={16} />Download PDF</>}</button>
                 {d.status !== 'CLOSED' && <button type="button" className="btn btn-quiet btn-sm" onClick={startRecuse} disabled={!!busy}>Recuse myself</button>}
                 {!locked && <button type="button" className="btn btn-primary btn-sm" disabled={!!busy} onClick={() => act('closure', async () => { await api(`/staff/cases/${id}/closure`, { method: 'POST' }); showToast('Closure requested. A second member must approve.'); })}>Request closure</button>}
               </div>
             </div>
 
             {pending && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] p-4" style={{ background: 'var(--b-pend-bg)', color: 'var(--b-pend)' }}>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl p-4" style={{ background: 'var(--b-pend-bg)', color: 'var(--b-pend)' }}>
                 <span className="flex items-center gap-3"><Icon name="users" />
                   {pending.requestedByMe ? <span><b>You asked to close this case.</b> Waiting for {other?.displayName ?? 'the second member'} to approve.</span>
                     : <span><b>{pending.requestedBy} asked to close this case.</b> Two members must agree.</span>}

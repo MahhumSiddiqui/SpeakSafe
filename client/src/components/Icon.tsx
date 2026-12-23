@@ -76,11 +76,11 @@ export function Icon({ name, size = 22, label, stroke = 2 }: { name: keyof typeo
   );
 }
 
-export function Logo({ size = 30 }: { size?: number }) {
+export function Logo({ size = 30, onNavy = false }: { size?: number; onNavy?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2z" fill="var(--primary)" />
-      <path d="M10.5 16.5l3.8 3.8 7.4-7.6" fill="none" stroke="var(--primary-text)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2z" fill={onNavy ? 'var(--navy-text)' : 'var(--logo)'} />
+      <path d="M10.5 16.5l3.8 3.8 7.4-7.6" fill="none" stroke={onNavy ? 'var(--navy)' : 'var(--logo-mark)'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

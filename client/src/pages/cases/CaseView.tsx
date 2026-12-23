@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Layout } from '../../components/Layout';
 import { Icon } from '../../components/Icon';
 import { NotAloneBanner } from '../../components/NotAlone';
+import { FeedbackCard } from '../../components/FeedbackCard';
 import { ReadAloud } from '../../components/ReadAloud';
 import { Busy, FormError } from '../../components/Field';
 import { useReporter } from '../../auth/ReporterAuth';
@@ -163,7 +164,7 @@ export default function CaseView() {
                   <h2 id="yr-h" className="text-lg font-bold">{t('caseView.yourReport')}</h2>
                   <span className="badge badge-clo"><Icon name="lock" size={13} />{t('caseView.onlyReaders')}</span>
                 </div>
-                {report.description && <p className="whitespace-pre-wrap leading-relaxed">{report.description}</p>}
+                {report.description && <p data-read className="whitespace-pre-wrap leading-relaxed">{report.description}</p>}
                 <dl className="grid gap-3 text-sm sm:grid-cols-3">
                   <div className="card-soft !p-3"><dt className="text-xs text-muted">{t('report.when')}</dt><dd className="font-semibold">{t(`report.whenOpt.${report.when}`)}</dd></div>
                   {report.where && <div className="card-soft !p-3"><dt className="text-xs text-muted">{t('caseView.where')}</dt><dd className="font-semibold">{report.where}</dd></div>}
@@ -213,6 +214,9 @@ export default function CaseView() {
                 </section>
               </aside>
             </div>
+            {meta.status === 'CLOSED' && keys && (
+              <FeedbackCard caseId={meta.id} authKey={keys.authKey} given={meta.feedbackGiven} onDone={invalidateUnread} />
+            )}
             <section className="card flex flex-col gap-4 lg:p-6" aria-labelledby="msg-h">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="msg-h" className="text-lg font-bold">{t('caseView.messagesTitle')}</h2>

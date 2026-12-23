@@ -1,3 +1,4 @@
+import { nextDeadline } from '../lib/deadlines.js';
 import { Router, raw } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -68,8 +69,24 @@ staffCasesRouter.get('/', async (req, res, next) => {
         needsMyApproval: c.closures.some((x) => x.requestedById !== me),
         newMessage: !!c.messages[0] && (!lastView.get(c.id) || c.messages[0].createdAt > lastView.get(c.id)!),
         linked: c.matchTag ? linkedByToken.get(c.matchTag.token) ?? 0 : 0,
+        deadline: nextDeadline(c),
       };
     }));
+  } catch (e) {
+    next(e);
+  }
+});
+
+// PDF export: the PDF is built and decrypted only in the member's own browser. The server cannot see its
+// content; it only records who exported which case and when, in the tamper-evident audit log.
+staffCasesRouter.post('/:id/exported', async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const me = req.staff!.userId;
+    const allowed = await prisma.reportKey.findFirst({ where: { caseId: id, handlerId: me, case: { held: false, recusals: { none: { handlerId: me } } } }, select: { caseId: true } });
+    if (!allowed) throw new HttpError(404, 'We could not find that case.');
+    await audit({ actorType: 'HANDLER', actorId: me, action: 'CASE_EXPORTED', targetType: 'CASE', targetId: id, details: { format: 'pdf' } });
+    res.json({ at: new Date() });
   } catch (e) {
     next(e);
   }
@@ -97,6 +114,7 @@ staffCasesRouter.get('/:id', async (req, res, next) => {
     res.json({
       id: c.id, category: c.category.name, mode: c.mode, status: c.status, aboutOther: c.aboutOther,
       submittedAt: c.submittedAt, lastActionAt: c.lastHandlerActionAt, releasedAt: c.releasedAt,
+      deadline: nextDeadline(c),
       linked: linkedIds.map((lid) => ({ id: myLinked.has(lid) ? lid : null })),
       nonce: c.nonce, ciphertext: c.ciphertext, fingerprint: c.fingerprint,
       sealedKey: mine.sealedKey,

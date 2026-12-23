@@ -31,7 +31,7 @@ export default function TakeBreak() {
     <Layout narrow>
       <div className="flex flex-col items-center gap-6 pt-4 text-center">
         <span className="badge badge-clo"><Icon name="check" size={14} />{t('break.saved')}</span>
-        <h1 className="text-[1.65rem] font-extrabold">{t('break.title')}</h1>
+        <h1 className="page-title">{t('break.title')}</h1>
         <p className="text-muted">{t('break.intro')}</p>
         <div className="flex h-60 w-60 items-center justify-center rounded-full" style={{ background: 'var(--ill-1)' }}>
           <div

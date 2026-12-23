@@ -84,3 +84,23 @@ export async function rewrapForPassword(password: string, masterKey: Uint8Array)
   const pw = await deriveKeys(password, pwSalt);
   return { pwSalt, authKey: pw.authKey, masterKeyEnc: await seal(pw.wrapKey, masterKey) };
 }
+
+/**
+ * Keys for the decoy space opened by a safe ("duress") password. Derived with the account's own salt,
+ * so the normal login screen works unchanged: whichever password is typed decides which space opens.
+ */
+export async function createDecoyKeys(safePassword: string, pwSalt: string) {
+  const s = await sodium();
+  const decoyMaster = s.randombytes_buf(32);
+  const kp = s.crypto_box_keypair();
+  const k = await deriveKeys(safePassword, pwSalt);
+  const out = {
+    duressAuthKey: k.authKey,
+    masterKeyEnc: await seal(k.wrapKey, decoyMaster),
+    publicKey: toB64(s, kp.publicKey),
+    secretKeyEnc: await seal(decoyMaster, kp.privateKey),
+  };
+  s.memzero(kp.privateKey);
+  s.memzero(decoyMaster);
+  return out;
+}

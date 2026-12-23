@@ -6,8 +6,11 @@ import Recover from './pages/Recover';
 import MySpace from './pages/MySpace';
 import TakeBreak from './pages/TakeBreak';
 import Journal from './pages/Journal';
+import Security from './pages/Security';
+import Announcements from './staff/admin/Announcements';
 import Options from './pages/Options';
 import Support from './pages/Support';
+import ReporterAccount from './pages/Account';
 import ReportWizard from './pages/report/ReportWizard';
 import Sent from './pages/report/Sent';
 import MyCases from './pages/cases/MyCases';
@@ -37,7 +40,9 @@ export default function App() {
       <Route path="/report/sent" element={<RequireReporter><Sent /></RequireReporter>} />
       <Route path="/cases" element={<RequireReporter><MyCases /></RequireReporter>} />
       <Route path="/cases/:id" element={<RequireReporter><CaseView /></RequireReporter>} />
+      <Route path="/account" element={<RequireReporter><ReporterAccount /></RequireReporter>} />
       <Route path="/journal" element={<RequireReporter><Journal /></RequireReporter>} />
+      <Route path="/security" element={<RequireReporter><Security /></RequireReporter>} />
       <Route path="/options" element={<Options />} />
       <Route path="/support" element={<Support />} />
       <Route path="/staff/login" element={<StaffLogin />} />
@@ -48,6 +53,7 @@ export default function App() {
       <Route path="/admin/categories" element={<RequireStaff role="ADMIN"><Categories /></RequireStaff>} />
       <Route path="/admin/audit" element={<RequireStaff role="ADMIN"><Audit /></RequireStaff>} />
       <Route path="/admin/stats" element={<RequireStaff role="ADMIN"><Stats /></RequireStaff>} />
+      <Route path="/admin/announcements" element={<RequireStaff role="ADMIN"><Announcements /></RequireStaff>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -53,7 +53,7 @@ export default function Account() {
     <StaffLayout>
       <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <form onSubmit={submit} noValidate className="card flex flex-col gap-5 !p-7">
-          <h1 className="text-2xl font-extrabold">{first ? 'Choose your own password' : 'Change password'}</h1>
+          <h1 className="text-2xl font-bold">{first ? 'Choose your own password' : 'Change password'}</h1>
           {first && <div role="status" className="rounded-2xl bg-primary-soft p-3.5">You signed in with a one-time password from the administrator. Please choose your own before continuing.</div>}
           {done && !first && <div role="status" className="flex items-center gap-2 rounded-2xl bg-primary-soft p-3.5"><Icon name="check" size={18} />Password changed. You were signed out on other devices.</div>}
           <PasswordField label={first ? 'One-time password' : 'Current password'} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />

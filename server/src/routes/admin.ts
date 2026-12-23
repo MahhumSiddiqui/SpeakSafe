@@ -187,15 +187,20 @@ adminRouter.post('/audit/verify', async (req, res, next) => {
 
 // ---------- Statistics (counts only; small numbers hidden) ----------
 const hide = (n: number) => (n > 0 && n < SMALL ? null : n);
+function shuffle<T>(a: T[]): T[] {
+  for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 
 adminRouter.get('/stats', async (_req, res, next) => {
   try {
-    const [cats, byStatus, byMode, cases, firstViews] = await Promise.all([
+    const [cats, byStatus, byMode, cases, firstViews, feedback] = await Promise.all([
       prisma.category.findMany({ include: { _count: { select: { cases: true } } }, orderBy: { id: 'asc' } }),
       prisma.case.groupBy({ by: ['status'], _count: { _all: true } }),
       prisma.case.groupBy({ by: ['mode'], _count: { _all: true } }),
       prisma.case.findMany({ select: { id: true, submittedAt: true } }),
       prisma.auditLog.groupBy({ by: ['targetId'], where: { action: 'CASE_VIEWED' }, _min: { at: true } }),
+      prisma.feedback.findMany({ select: { rating: true, comment: true, period: true } }),
     ]);
     const months: Record<string, number> = {};
     const now = new Date();
@@ -218,7 +223,55 @@ adminRouter.get('/stats', async (_req, res, next) => {
       byMonth: Object.entries(months).map(([month, n]) => ({ month, count: hide(n) })),
       avgFirstResponseDays: waits.length >= SMALL ? Math.round((waits.reduce((a, b) => a + b, 0) / waits.length) * 10) / 10 : null,
       openUnread: hide(cases.length - waits.length),
+      // Feedback after closure: the average and the comments appear only from 5 answers, and the
+      // comments are shuffled, so no single answer can be matched to a recently closed case.
+      feedback: {
+        count: hide(feedback.length),
+        average: feedback.length >= SMALL ? Math.round((feedback.reduce((a, f) => a + f.rating, 0) / feedback.length) * 10) / 10 : null,
+        byRating: [5, 4, 3, 2, 1].map((r) => ({ rating: r, count: feedback.length >= SMALL ? feedback.filter((f) => f.rating === r).length : null })),
+        comments: feedback.length >= SMALL ? shuffle(feedback.filter((f) => f.comment).map((f) => ({ text: f.comment!, period: f.period }))).slice(0, 20) : [],
+      },
     });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---------- Announcements shown to reporters on My space ----------
+const announcementBody = z.object({
+  title: z.string().trim().min(1, 'Please add a title').max(120, 'Keep the title under 120 characters'),
+  body: z.string().trim().min(1, 'Please write the announcement').max(1000, 'Keep it under 1000 characters'),
+  important: z.boolean().default(false),
+});
+
+adminRouter.get('/announcements', async (_req, res, next) => {
+  try {
+    const rows = await prisma.announcement.findMany({ orderBy: { createdAt: 'desc' }, take: 50, include: { createdBy: { select: { displayName: true } } } });
+    res.json(rows.map((a) => ({ id: a.id, title: a.title, body: a.body, important: a.important, active: a.active, createdAt: a.createdAt, by: a.createdBy.displayName })));
+  } catch (e) {
+    next(e);
+  }
+});
+
+adminRouter.post('/announcements', async (req, res, next) => {
+  try {
+    const b = announcementBody.parse(req.body);
+    const a = await prisma.announcement.create({ data: { ...b, createdById: req.staff!.userId } });
+    await audit({ actorType: 'ADMIN', actorId: req.staff!.userId, action: 'ANNOUNCEMENT_POSTED', targetType: 'ANNOUNCEMENT', targetId: a.id, details: { important: b.important } });
+    res.status(201).json({ id: a.id });
+  } catch (e) {
+    next(e);
+  }
+});
+
+adminRouter.put('/announcements/:id/active', async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+    const r = await prisma.announcement.updateMany({ where: { id }, data: { active } });
+    if (!r.count) throw new HttpError(404, 'That announcement no longer exists.');
+    await audit({ actorType: 'ADMIN', actorId: req.staff!.userId, action: active ? 'ANNOUNCEMENT_SHOWN' : 'ANNOUNCEMENT_HIDDEN', targetType: 'ANNOUNCEMENT', targetId: id });
+    res.json({ active });
   } catch (e) {
     next(e);
   }

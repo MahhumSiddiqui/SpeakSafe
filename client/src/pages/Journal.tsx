@@ -164,7 +164,7 @@ export default function Journal() {
     <Layout>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h1 data-read className="text-[1.6rem] leading-tight font-extrabold lg:text-[2rem]">{t('journal.title')}</h1>
+          <h1 data-read className="page-title">{t('journal.title')}</h1>
           <p data-read className="text-muted">{t('journal.sub')}</p>
           <ReadAloud />
         </div>
@@ -326,7 +326,7 @@ function EntryCard({ e, files, lang, selecting, picked, onPick, onEdit, onDelete
       <div className="flex items-start gap-3">
         {selecting && <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--primary)]" checked={picked} onChange={onPick} aria-label={t('journal.pickEntry', { date: title })} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <b className="flex items-center gap-2">{e.date.kind !== 'exact' && <span className="badge badge-rev">{t('journal.rough')}</span>}{title}</b>
+          <b data-read className="flex items-center gap-2">{e.date.kind !== 'exact' && <span className="badge badge-rev">{t('journal.rough')}</span>}{title}</b>
           {e.where.trim() && <span className="flex items-center gap-1 text-sm text-muted"><Icon name="map" size={14} />{e.where}</span>}
         </div>
         {!selecting && (
@@ -337,7 +337,7 @@ function EntryCard({ e, files, lang, selecting, picked, onPick, onEdit, onDelete
         )}
       </div>
       {e.text.trim() && (
-        <p className={`whitespace-pre-wrap ${long && !open ? 'line-clamp-4' : ''}`}>{e.text}</p>
+        <p data-read className={`whitespace-pre-wrap ${long && !open ? 'line-clamp-4' : ''}`}>{e.text}</p>
       )}
       {long && <button type="button" className="self-start text-sm text-primary underline" onClick={() => setOpen((o) => !o)}>{open ? t('journal.less') : t('journal.more')}</button>}
       {voice.map((f) => <VoicePlayer key={f.id} f={f} url={urls[f.id]} ensureUrl={ensureUrl} />)}

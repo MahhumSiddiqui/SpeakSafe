@@ -4,6 +4,7 @@ import { Layout } from '../components/Layout';
 import { Icon } from '../components/Icon';
 import { ReadAloud } from '../components/ReadAloud';
 import { useReporter } from '../auth/ReporterAuth';
+import { Reveal } from '../components/Motion';
 
 // Know your options: plain-language answers to "does this count?", "what happens next?",
 // "who will see it?" and "what can't SpeakSafe promise?". Readable without an account.
@@ -20,21 +21,31 @@ export default function Options() {
   const inside = status === 'in';
   return (
     <Layout>
-      <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 data-read className="text-[1.6rem] leading-tight font-extrabold lg:text-[2rem]">{t('options.title')}</h1>
-          <p data-read className="text-muted">{t('options.sub')}</p>
+          <h1 data-read className="page-title">{t('options.title')}</h1>
+          <p data-read className="max-w-3xl text-muted">{t('options.sub')}</p>
           <ReadAloud />
         </div>
-
+        <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_20rem]">
+        <nav aria-label={t('options.onPage')} className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-1">
+          <p className="eyebrow mb-1 px-3">{t('options.onPage')}</p>
+          {SECTIONS.map((s) => (
+            <a key={s} href={`#opt-${s}`} onClick={() => { const el = document.getElementById(`opt-${s}`) as HTMLDetailsElement | null; if (el) el.open = true; }}
+              className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[.95rem] text-text-2 no-underline hover:bg-surface hover:text-primary">
+              <Icon name={ICONS[s]} size={16} />{t(`options.${s}.title`)}
+            </a>
+          ))}
+        </nav>
+        <div className="flex min-w-0 flex-col gap-4">
         {SECTIONS.map((s, i) => (
-          <details key={s} className="card group !p-0" open={i === 0}>
-            <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <Reveal key={s} delay={Math.min(i, 3) * 70}><details id={`opt-${s}`} className="card group scroll-mt-24 !p-0" open={i < 2}>
+            <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
               <span className="icon-tile sm"><Icon name={ICONS[s]} size={18} /></span>
-              <span data-read className="flex-1 text-lg font-bold">{t(`options.${s}.title`)}</span>
+              <span data-read className="flex-1 text-[1.05rem] font-semibold">{t(`options.${s}.title`)}</span>
               <span className="transition group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"><Icon name="arrow" size={18} /></span>
             </summary>
-            <div className="flex flex-col gap-3 border-t border-line px-4 pt-3 pb-5 text-[1rem]">
+            <div className="flex flex-col gap-3 border-t border-line px-5 pt-4 pb-5 text-[1rem]">
               {s === 'counts' && (
                 <>
                   <p data-read>{t('options.counts.body')}</p>
@@ -126,13 +137,18 @@ export default function Options() {
                 </>
               )}
             </div>
-          </details>
+          </details></Reveal>
         ))}
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Link to={inside ? '/report' : '/signup'} className="btn btn-primary"><Icon name="send" size={18} />{inside ? t('options.cta.report') : t('home.signup')}</Link>
-          {inside && <Link to="/journal" className="btn btn-outline"><Icon name="book" size={18} />{t('options.cta.journal')}</Link>}
-          <Link to="/support" className="btn btn-outline"><Icon name="lifebuoy" size={18} />{t('options.cta.support')}</Link>
+        </div>
+        <aside className="flex flex-col gap-4 lg:col-start-2 xl:col-start-auto xl:sticky xl:top-24">
+          <section className="flex flex-col gap-3 rounded-xl bg-navy p-5 text-on-navy">
+            <b className="text-[1.05rem] font-semibold">{t('options.ready')}</b>
+            <span className="text-sm text-on-navy-muted">{t('options.readySub')}</span>
+            <Link to={inside ? '/report' : '/signup'} className="btn bg-white !text-[#0f2a4a] no-underline hover:bg-white/90"><Icon name="send" size={18} />{inside ? t('options.cta.report') : t('home.signup')}</Link>
+          </section>
+          {inside && <Link to="/journal" className="card flex items-center gap-3"><span className="icon-tile sm"><Icon name="book" size={17} /></span><span className="flex-1 font-semibold">{t('options.cta.journal')}</span></Link>}
+          <Link to="/support" className="card flex items-center gap-3"><span className="icon-tile sm"><Icon name="lifebuoy" size={17} /></span><span className="flex-1 font-semibold">{t('options.cta.support')}</span></Link>
+        </aside>
         </div>
       </div>
     </Layout>

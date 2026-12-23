@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
 import { createHash, randomBytes } from 'node:crypto';
+import { altcha } from './altcha.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/db.js';
 
@@ -16,7 +17,7 @@ const agent = () => ({
 });
 
 beforeAll(async () => {
-  const res = await request(app).post('/api/reporter/signup').send({
+  const res = await request(app).post('/api/reporter/signup').send({ altcha: await altcha(app),
     username: `rep-${randomBytes(3).toString('hex')}`, pwSalt: b(16), authKey: b(), masterKeyEnc: b(72),
     recSalt: b(16), recAuthKey: b(), masterKeyRecEnc: b(72), publicKey: b(), secretKeyEnc: b(72),
   });

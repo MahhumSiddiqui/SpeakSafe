@@ -38,7 +38,7 @@ export default function Audit() {
   return (
     <StaffLayout>
       <div className="flex flex-col gap-6">
-        <div><h1 className="text-[1.75rem] font-extrabold">Audit log</h1><p className="text-muted">Every important action, in order. Entries can be read and checked, never changed or deleted.</p></div>
+        <div><h1 className="page-title">Audit log</h1><p className="text-muted">Every important action, in order. Entries can be read and checked, never changed or deleted.</p></div>
         <AdminNote />
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="card flex flex-col gap-3 !border-2 !border-primary">
